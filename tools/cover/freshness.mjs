@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const COVER = 'docs/screenshots/cover.png';
 const RECORD = 'docs/screenshots/cover-source.json';
 const GENERATED = new Set([COVER, RECORD]);
+const EXCLUDED_INPUTS = new Set([...GENERATED, '.github/workflows/validate.yml']);
 const args = process.argv.slice(2);
 if (args[0] === '--help' || args[0] === '-h') {
   console.log('Usage: node tools/cover/freshness.mjs <--check|--write> [REF]\n\nCheck the committed cover record, or record a freshly captured cover after\ncommitting its inputs. REF defaults to HEAD. Requires Node and Git.\nExit status: 0 success, 1 stale or invalid cover, 2 usage, 3 missing Git.');
@@ -21,7 +22,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 try {
   const revision = git('rev-parse', '--verify', `${ref}^{commit}`).toString().trim();
   const entries = git('ls-tree', '-rz', '--full-tree', revision).toString().split('\0').filter(Boolean);
-  const inputs = entries.filter(entry => !GENERATED.has(entry.slice(entry.indexOf('\t') + 1)));
+  const inputs = entries.filter(entry => !EXCLUDED_INPUTS.has(entry.slice(entry.indexOf('\t') + 1)));
   const sourceDigest = digest(inputs.join('\0') + '\0');
   if (mode === '--write') {
     assert.equal(revision, git('rev-parse', 'HEAD').toString().trim(), 'Record only the checked-out revision');

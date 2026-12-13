@@ -50,3 +50,20 @@ test('does not record a cover while source files have uncommitted changes', () =
     assert.equal(data.run('--write').status, 1);
   } finally { data.cleanup(); }
 });
+
+test('a validation workflow update leaves the cover fresh but still requires a clean capture', () => {
+  const data = fixture();
+  try {
+    const workflow = '.github/workflows/validate.yml';
+    mkdirSync(join(data.root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(data.root, workflow), 'uses: actions/setup-node@v1\n');
+    data.commit(workflow);
+    assert.equal(data.run('--write').status, 0);
+    data.commit('docs/screenshots/cover-source.json');
+    writeFileSync(join(data.root, workflow), 'uses: actions/setup-node@v2\n');
+    assert.equal(data.run('--write').status, 1);
+    data.commit(workflow);
+    const check = data.run('--check');
+    assert.equal(check.status, 0, check.stderr);
+  } finally { data.cleanup(); }
+});

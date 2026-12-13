@@ -10,7 +10,7 @@ After committing source changes, prepare the canonical image and its source reco
 scripts/prepare-cover
 ```
 
-Commit `docs/screenshots/cover.png` and `docs/screenshots/cover-source.json` together. The source record hashes the committed tree except those generated files, then hashes the PNG separately, so changing the record does not invalidate itself. Publication preparation performs this capture and commit before generating distribution tips. The freshness check refuses publication when committed inputs or image bytes no longer match the record.
+Commit `docs/screenshots/cover.png` and `docs/screenshots/cover-source.json` together. The source record hashes the committed tree except those generated files and `.github/workflows/validate.yml`. The validation workflow runs the capture without supplying dashboard content, so updating an action pin leaves the cover fresh. The record hashes the PNG separately. Publication preparation performs this capture and commit before generating distribution tips. The freshness check refuses publication when committed inputs or image bytes no longer match the record.
 
 ```bash
 scripts/prepare-cover --check
